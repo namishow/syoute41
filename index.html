@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史探究：化政文化マスターへの道</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: radial-gradient(circle, #fcf8f2 0%, #ebdfd0 100%);
+        }
+        .wagari-font {
+            font-family: 'Dela Gothic One', sans-serif;
+        }
+        .shogun-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #3b2e2a;
+            box-shadow: 8px 8px 0px #3b2e2a;
+        }
+        .option-btn {
+            border: 2px solid #3b2e2a;
+            box-shadow: 4px 4px 0px #3b2e2a;
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #3b2e2a;
+            background-color: #fbf0db;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #3b2e2a;
+        }
+        .correct {
+            background-color: #86efac !important; /* light green */
+            color: #14532d !important;
+        }
+        .incorrect {
+            background-color: #fca5a5 !important; /* light red */
+            color: #7f1d1d !important;
+        }
+        .wave-bg {
+            background-image: radial-gradient(circle at 100% 150%, transparent 24%, #3b2e2a 24%, #3b2e2a 28%, transparent 28%, transparent);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- メインコンテナ -->
+    <div id="app" class="w-full max-w-2xl shogun-card rounded-2xl p-6 md:p-10 relative overflow-hidden">
+        
+        <!-- 和風の装飾線 -->
+        <div class="absolute top-0 left-0 w-full h-3 bg-amber-600"></div>
+
+        <!-- スタート画面 -->
+        <div id="start-screen" class="space-y-6">
+            <div class="text-center">
+                <span class="text-7xl">🖌️</span>
+            </div>
+            <h1 class="wagari-font text-4xl md:text-5xl text-center text-amber-900 tracking-wider">化政文化</h1>
+            <p class="text-center text-lg font-bold text-stone-700 bg-amber-100 py-2 px-4 rounded-lg inline-block mx-auto w-full">
+                〜 江戸後期の町人パワーと科学・批判の精神をマスターせよ！ 〜
+            </p>
+            
+            <div class="bg-stone-50 p-4 rounded-xl border-2 border-dashed border-stone-400 text-stone-600 text-sm space-y-2">
+                <p class="font-bold text-stone-800 text-base">⚔️ テストのルール ⚔️</p>
+                <p>・全15問の四択小テストです。（PDFプリントの内容を網羅！）</p>
+                <p>・正解すると「ピキーン！」、間違えると「ドゥーン...」と音が鳴ります。</p>
+                <p>・各問にヒントあり。間違えても詳細な解説でバッチリ復習できます！</p>
+            </div>
+
+            <div class="text-center">
+                <button id="start-btn" class="wagari-font bg-amber-600 hover:bg-amber-700 text-white text-2xl py-4 px-12 rounded-full border-4 border-stone-800 shadow-[6px_6px_0px_rgba(59,46,42,1)] transition-transform active:scale-95 w-full md:w-auto">
+                    いざ、挑戦！
+                </button>
+                <p class="mt-4 text-xs text-stone-500">※効果音が再生されます。音量にご注意ください。</p>
+            </div>
+        </div>
+
+        <!-- クイズ画面 -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            <!-- ヘッダー（進捗＆スコア） -->
+            <div class="flex justify-between items-center border-b-2 border-stone-200 pb-4">
+                <span id="progress-tag" class="wagari-font text-lg text-amber-800">第一問 / 15</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-stone-500 font-bold">正解数:</span>
+                    <span id="score-tag" class="wagari-font text-2xl text-red-600">0</span>
+                </div>
+            </div>
+
+            <!-- 問題文エリア -->
+            <div class="space-y-4">
+                <div id="genre-badge" class="inline-block bg-stone-800 text-white text-xs font-bold px-3 py-1 rounded">
+                    ジャンル
+                </div>
+                <h2 id="question-text" class="text-lg md:text-xl font-bold text-stone-800 leading-relaxed text-left">
+                    問題文がここに入ります。
+                </h2>
+            </div>
+
+            <!-- 選択肢エリア -->
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- JavaScriptで選択肢ボタンを動的に挿入 -->
+            </div>
+
+            <!-- アクション＆ヒントエリア -->
+            <div class="flex flex-col gap-3">
+                <button id="hint-btn" class="text-left text-sm text-stone-500 hover:text-amber-800 font-bold transition-colors">
+                    💡 お助けヒントを見る
+                </button>
+                <div id="hint-text" class="hidden bg-yellow-50 border-l-4 border-yellow-400 p-3 text-sm text-stone-700 rounded-r">
+                    ここにヒントが表示されます。
+                </div>
+            </div>
+
+            <!-- フィードバック（正誤判定＆解説） -->
+            <div id="feedback-box" class="hidden p-4 rounded-xl border-2 border-stone-800 space-y-2 text-left">
+                <h3 id="feedback-title" class="wagari-font text-xl">判定</h3>
+                <p id="feedback-desc" class="text-sm md:text-base text-stone-700 leading-relaxed">
+                    ここに解説文が入ります。
+                </p>
+            </div>
+
+            <!-- 次へ進むボタン -->
+            <button id="next-btn" class="hidden wagari-font w-full bg-stone-800 hover:bg-stone-900 text-white py-4 rounded-xl border-2 border-stone-800 shadow-[4px_4px_0px_#3b2e2a] transition-all">
+                次の問題へ ➔
+            </button>
+        </div>
+
+        <!-- リザルト画面 -->
+        <div id="result-screen" class="hidden space-y-6">
+            <h2 class="wagari-font text-4xl text-amber-900 text-center">結果発表</h2>
+            <div class="text-7xl text-center" id="result-emoji">🏆</div>
+            
+            <div class="bg-stone-100 p-6 rounded-2xl border-2 border-stone-800 text-center space-y-2">
+                <p class="text-lg font-bold text-stone-600">あなたの正解数</p>
+                <p class="wagari-font text-5xl md:text-6xl text-amber-700">
+                    <span id="final-score">0</span> <span class="text-2xl text-stone-700">/ 15 問</span>
+                </p>
+                <p id="rank-title" class="wagari-font text-2xl text-stone-800 pt-2">階級：天下無双</p>
+            </div>
+
+            <p id="rank-message" class="text-stone-700 font-medium text-center leading-relaxed px-4">
+                素晴らしい！化政文化を完璧に理解しています！幕末に向けて知識の基盤はバッチリです。
+            </p>
+
+            <div class="text-center pt-4">
+                <button onclick="location.reload()" class="wagari-font bg-amber-600 hover:bg-amber-700 text-white text-xl py-3 px-10 rounded-full border-4 border-stone-800 shadow-[4px_4px_0px_rgba(59,46,42,1)] transition-transform active:scale-95">
+                    もう一度挑戦する！
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Web Audio API によるシンセサイザー効果音
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'correct') {
+                // ピコーン！(C5 -> E5 -> G5 のアルペジオ風)
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'incorrect') {
+                // ドゥーン... (低音の下降)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(70, now + 0.3);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'click') {
+                // コッ (軽いクリック音)
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } else if (type === 'fanfare') {
+                // 勝ち誇りファンファーレ
+                const freqs = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                freqs.forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(freq, now + i * 0.1);
+                    g.gain.setValueAtTime(0.1, now + i * 0.1);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.4);
+                    o.start(now + i * 0.1);
+                    o.stop(now + i * 0.1 + 0.4);
+                });
+            }
+        }
+
+        // クイズデータ（全15問、授業プリントを網羅）
+        const quizData = [
+            {
+                genre: "経世論",
+                q: "藩の専売制強化などを論じた『稽古談』の著者で、「売買は天理」として商業や売買を肯定した経世家は誰？",
+                o: ["海保青陵", "佐藤信淵", "本多利明", "林子平"],
+                a: 0,
+                hint: "「君臣関係も商品交換の論理で説明できる」とした、極めて合理的な思想の持ち主です。",
+                desc: "海保青陵（かいほせいりょう）は『稽古談』において、商業を重視し藩専売制の強化を提案しました。「売買は天理なり」と説いたことで知られます。"
+            },
+            {
+                genre: "経世論",
+                q: "『経済要録』や『農政本論』を著し、国家権力による強力な産業開発・専売や海外経略論を唱えた人物は誰？",
+                o: ["大倉永常", "佐藤信淵", "渡部崋山", "平田篤胤"],
+                a: 1,
+                hint: "「産業の国営化」など、非常に先駆的で壮大な国家計画を打ち出しました。",
+                desc: "佐藤信淵（さとうのぶひろ）は『経済要録』で幕藩体制の欠陥を突き、国家主導の産業開発や専売を提唱しました。"
+            },
+            {
+                genre: "経世論",
+                q: "『経世秘策』や『西域物語』を著し、西洋の知識を取り入れながら開国貿易の振興や海外進出を提言した人物は誰？",
+                o: ["工藤平助", "林子平", "本多利明", "高野長英"],
+                a: 2,
+                hint: "ロシアの南下などの危機感から、日本の国防と富国強兵のために海外貿易を主張しました。",
+                desc: "本多利明（ほんだとしあき）は西洋に対する肯定的な知識をもとに、国富を増やす手段として海外貿易や開発を提唱しました。"
+            },
+            {
+                genre: "尊王論",
+                q: "尊王攘夷論を体系化し、徳川斉昭の藩校「弘道館」の初代総裁となった会沢安（あいざわやすし）の著書は？",
+                o: ["新論", "弘道館記述義", "柳子新論", "日本外史"],
+                a: 0,
+                hint: "幕末の尊王攘夷派の志士たちのバイブル（聖典）となった書物です。",
+                desc: "会沢安（会沢正志斎）の『新論』は、後期水戸学の尊王攘夷思想を決定づけた名著です。『弘道館記述義』は同じく水戸学者の藤田東湖の著書です。"
+            },
+            {
+                genre: "尊王論",
+                q: "『柳子新論』を著し、尊王の立場から幕政を厳しく批判した結果、1767年に明和事件で処刑された人物は誰？",
+                o: ["蒲生君平", "山県大弐", "頼山陽", "平田篤胤"],
+                a: 1,
+                hint: "山県（やまがた）という名字の、儒学者・軍学者です。",
+                desc: "山県大弐（やまがただいに）は『柳子新論』で武家政治（幕府）の矛盾を批判し、尊王を説いたため処刑されました。これが明和事件です。"
+            },
+            {
+                genre: "復古神道",
+                q: "儒教や仏教を排し、日本古来の純粋な精神を追究して「復古神道」を大成させ、幕末の尊王攘夷運動に絶大な影響を与えた学者は？",
+                o: ["本居宣長", "平田篤胤", "荷田春満", "度会家行"],
+                a: 1,
+                hint: "本居宣長没後の門人を自称し、草の根の神道運動を展開しました。",
+                desc: "平田篤胤（ひらたあつたね）は国学をベースに復古神道を大成。その教えは地方の有力農民や志士たちに深く刺さり、尊攘運動のガソリンとなりました。"
+            },
+            {
+                genre: "農学",
+                q: "近世後期の商業的農業の進展に対応し、『広益国産考』や『農具便利論』などの優れた実用農書を数多く著した農学者は誰？",
+                o: ["二宮尊徳", "大原幽学", "大倉永常", "佐藤信淵"],
+                a: 2,
+                hint: "九州の豊後国出身で、各地を旅して先進技術や特産物の作り方を広めました。",
+                desc: "大倉永常（おおくらながつね）は商品作物の栽培方法をまとめた『広益国産考』や『農具便利論』を書き、農業生産力の向上に大きく貢献しました。"
+            },
+            {
+                genre: "地理学",
+                q: "日本で最初となる実測に基づいた極めて精緻な『大日本沿海輿地全図』を作製した地理学者（測量家）は？",
+                o: ["高橋至時", "伊能忠敬", "大槻玄沢", "シーボルト"],
+                a: 1,
+                hint: "50歳を過ぎてから本格的に天文学・測量を学び、日本中を歩き倒した不屈の男です。",
+                desc: "伊能忠敬（いのうただたか）は高橋至時に師事し、日本全国の実測地図を作成。その精度は後に西洋の学者たちを驚愕させました。"
+            },
+            {
+                genre: "洋学",
+                q: "1839年、渡部崋山や高野長英などの洋学者が、幕府の鎖国政策（モリソン号事件への対応）を批判したことで処罰された弾圧事件は？",
+                o: ["シーボルト事件", "蛮社の獄", "明和事件", "安政の大獄"],
+                a: 1,
+                hint: "「蛮社」とは、崋山や長英らが所属した学術団体「尚歯会（しょうしかい）」を蔑んだ呼び名です。",
+                desc: "蛮社の獄（ばんしゃのごく）では、高野長英の『戊戌夢物語』や渡部崋山の『慎機論』が問題視され、有能な知識人が厳しく処罰されました。"
+            },
+            {
+                genre: "洋学・教育",
+                q: "大坂に緒方洪庵が開き、福沢諭吉、大村益次郎、橋本佐内など、幕末から明治を担う超重要人物を多数輩出した蘭学塾は？",
+                o: ["適々斎塾（適塾）", "鳴滝塾", "芝蘭堂", "弘道館"],
+                a: 0,
+                hint: "大坂にあった塾です。塾生たちは1冊しかないオランダ語辞書を取り合って猛勉強しました。",
+                desc: "適々斎塾（てきてきさいじゅく/適塾）は緒方洪庵が開き、蘭学だけでなく優れた人間を多く育てました。長崎にシーボルトが開いたのは「鳴滝塾」です。"
+            },
+            {
+                genre: "小説",
+                q: "滑稽本の代表作で、弥次郎兵衛と喜多八の凸凹コンビが江戸から大坂へと旅をする、十返舎一九の超人気小説は？",
+                o: ["浮世風呂", "東海道中膝栗毛", "南総里見八犬伝", "春色梅児誉美"],
+                a: 1,
+                hint: "「弥次さん喜多さん」でお馴染み。道中のドタバタ劇を描いた、当時のベストセラーです。",
+                desc: "『東海道中膝栗毛』は十返舎一九による滑稽本です。式亭三馬の『浮世風呂』も同じく滑稽本ですが、こちらは銭湯が舞台となっています。"
+            },
+            {
+                genre: "小説",
+                q: "為永春水が著した、江戸の町人の男女のリアルな恋愛模様を描いた人情本の代表作で、天保の改革で処罰の対象となったものは？",
+                o: ["偐紫田舎源氏", "雨月物語", "春色梅児誉美", "十便十宜図"],
+                a: 2,
+                hint: "「しゅんしょくうめじよしみ」と読み、女性読者に大ヒットしました。",
+                desc: "為永春水（ためながしゅんすい）の『春色梅児誉美』は、天保の改革における風紀取り締まり（質素倹約・風俗統制）により、柳亭種彦の『偐紫田舎源氏』と共に処罰されました。"
+            },
+            {
+                genre: "小説",
+                q: "因果応報や勧善懲悪を基調とし、里見家の姫を救うため8人の剣士が集う、曲亭（滝沢）馬琴による壮大な読本は？",
+                o: ["南総里見八犬伝", "雨月物語", "偐紫田舎源氏", "東海道四谷怪談"],
+                a: 0,
+                hint: "現在の漫画やライトノベル、RPGゲームなどのルーツとも言える超大作ファンタジー歴史小説です。",
+                desc: "『南総里見八犬伝』は曲亭馬琴（きょくていばきん）が28年の歳月をかけて完成させた、読本（よみほん）の最高傑作です。上田秋成の『雨月物語』も同じく有名な読本です。"
+            },
+            {
+                genre: "歌舞伎",
+                q: "お岩の怨霊話と夫の伊右衛門の非道をリアルに描き、当時の退廃的な世相を反映させた、鶴屋南北による「生世話物」の代表作は？",
+                o: ["菅原伝授手習鑑", "義経千本桜", "曽根崎心中", "東海道四谷怪談"],
+                a: 3,
+                hint: "「四谷怪談（よつやかいだん）」の名で今も怪談の定番として愛されている傑作です。",
+                desc: "鶴屋南北（つるやなんぼく）の『東海道四谷怪談』は、当時の底辺庶民のリアルな生活や怪奇趣味を描いた、代表的な「生世話物（きぜわもの）」の歌舞伎狂言です。"
+            },
+            {
+                genre: "絵画",
+                q: "平賀源内に学び、日本初となる本格的な「腐食銅版画（エッチング）」である『不忍池図（しのばずのいけず）』の制作に成功した洋画家は？",
+                o: ["渡部崋山", "司馬江漢", "亜欧堂田善", "円山応挙"],
+                a: 1,
+                hint: "江戸の多才な洋風画家で、油絵の制作やコペルニクスの地動説を紹介したことでも知られます。",
+                desc: "司馬江漢（しばこうかん）は西洋の技法に大きな影響を受け、日本初の銅版画作成に成功しました。亜欧堂田善（あおうどうでんぜん）も松平定信に重用されて多くの優れた銅版画を残しました。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        // DOMの取得
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintText = document.getElementById('hint-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionText = document.getElementById('question-text');
+        const progressTag = document.getElementById('progress-tag');
+        const scoreTag = document.getElementById('score-tag');
+        const genreBadge = document.getElementById('genre-badge');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDesc = document.getElementById('feedback-desc');
+
+        // スタート
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            playSound('click');
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // 設問読み込み
+        function loadQuestion() {
+            const data = quizData[currentQuestion];
+            progressTag.innerText = `第 ${currentQuestion + 1} 問 / ${quizData.length}`;
+            scoreTag.innerText = score;
+            genreBadge.innerText = data.genre;
+            questionText.innerText = data.q;
+
+            // ヒントリセット
+            hintText.classList.add('hidden');
+            hintText.innerText = data.hint;
+            hintBtn.innerText = "💡 お助けヒントを見る";
+
+            // フィードバックリセット
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // 選択肢
+            optionsContainer.innerHTML = '';
+            data.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl bg-white shadow-sm font-bold text-stone-700 hover:shadow-md";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // ヒント開閉
+        hintBtn.onclick = () => {
+            playSound('click');
+            if (hintText.classList.contains('hidden')) {
+                hintText.classList.remove('hidden');
+                hintBtn.innerText = "💡 ヒントを閉じる";
+            } else {
+                hintText.classList.add('hidden');
+                hintBtn.innerText = "💡 お助けヒントを見る";
+            }
+        };
+
+        // 選択肢クリック時
+        function selectOption(selectedIdx) {
+            const data = quizData[currentQuestion];
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            // すべてのボタンを無効化
+            buttons.forEach(btn => btn.disabled = true);
+
+            const isCorrect = (selectedIdx === data.a);
+
+            if (isCorrect) {
+                playSound('correct');
+                buttons[selectedIdx].classList.add('correct');
+                score++;
+                scoreTag.innerText = score;
+
+                feedbackBox.className = "p-4 rounded-xl border-2 border-green-800 bg-green-50 space-y-2 text-left";
+                feedbackTitle.innerText = "🎉 見事正解！";
+                feedbackTitle.className = "wagari-font text-xl text-green-800";
+            } else {
+                playSound('incorrect');
+                buttons[selectedIdx].classList.add('incorrect');
+                buttons[data.a].classList.add('correct'); // 正解を表示
+
+                feedbackBox.className = "p-4 rounded-xl border-2 border-red-800 bg-red-50 space-y-2 text-left";
+                feedbackTitle.innerText = `❌ 残念！正解は「${data.o[data.a]}」`;
+                feedbackTitle.className = "wagari-font text-xl text-red-800";
+            }
+
+            // 解説を表示
+            feedbackDesc.innerText = data.desc;
+            feedbackBox.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.innerText = "🏆 最終結果を見る ➔";
+            }
+        }
+
+        // 次へボタン
+        nextBtn.onclick = () => {
+            playSound('click');
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+
+        // リザルト表示
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            playSound('fanfare');
+
+            const rankTitle = document.getElementById('rank-title');
+            const rankMsg = document.getElementById('rank-message');
+            const resultEmoji = document.getElementById('result-emoji');
+
+            if (score === 15) {
+                resultEmoji.innerText = "👑";
+                rankTitle.innerText = "階級：化政文化の極み（征夷大将軍級）";
+                rankMsg.innerText = "驚異的な正解率！大名や幕臣、世界中の蘭学者たちもひれ伏す完璧な知識量です。この調子で明治維新以降の日本史も駆け抜けましょう！";
+            } else if (score >= 12) {
+                resultEmoji.innerText = "🔥";
+                rankTitle.innerText = "階級：一流の文化人（杉田玄白級）";
+                rankMsg.innerText = "素晴らしい！化政文化の特徴を非常によく捉えています。実測図を引いた伊能忠敬のように、極めて精緻な知識の地図が頭に描かれています！";
+            } else if (score >= 8) {
+                resultEmoji.innerText = "📖";
+                rankTitle.innerText = "階級：熱心な塾生（鳴滝塾門下生）";
+                rankMsg.innerText = "合格点です！化政文化のメインどころはばっちり掴めています。間違えた問題を授業プリントや教科書でもう一度復習すれば、さらに完璧になりますよ！";
+            } else {
+                resultEmoji.innerText = "🛡️";
+                rankTitle.innerText = "階級：修行中の御家人";
+                rankMsg.innerText = "まずは挑戦したことに拍手！化政文化は経世論・洋学・文学など覚える情報が多いですが、そのぶん流れを掴めば一気に点数が伸びます。もう一度プリントを読み直してみよう！";
+            }
+        }
+    </script>
+</body>
+</html>
